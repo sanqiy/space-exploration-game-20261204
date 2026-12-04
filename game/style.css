@@ -1,0 +1,233 @@
+/* Starlight Cartographer — HUD and screens.
+   Deep-space palette: near-black blues, pale starlight text, amber accents
+   for fuel and gold for the atlas. Everything is system-ui text; the game
+   loads no fonts, no images, nothing over the network. */
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #070b1d;
+  color: #dfe8ff;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+#game { position: relative; width: 100vw; height: 100vh; }
+
+#scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: crosshair;
+}
+
+/* --- resource bar ------------------------------------------------------ */
+
+#hud-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 10px 18px;
+  background: linear-gradient(rgba(5, 8, 22, 0.88), rgba(5, 8, 22, 0.55) 80%, transparent);
+  pointer-events: none;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  z-index: 5;
+}
+
+.hud-title {
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  color: #ffd27a;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.hud-group { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+
+.hud-label { color: #8fa1cf; font-size: 11px; font-weight: 700; letter-spacing: 0.12em; }
+
+.hud-value { font-weight: 700; color: #f2f6ff; font-variant-numeric: tabular-nums; }
+
+.fuel-bar {
+  display: inline-block;
+  width: 110px;
+  height: 9px;
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+#fuel-bar-fill {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #ffb46a, #ffd27a);
+  border-radius: 5px;
+  transition: width 0.25s ease;
+}
+
+#fuel-bar-fill.low { background: linear-gradient(90deg, #ff5d5d, #ff9a5d); }
+
+/* --- ship's log -------------------------------------------------------- */
+
+#log-panel {
+  position: absolute;
+  left: 14px;
+  bottom: 52px;
+  width: 380px;
+  max-height: 260px;
+  overflow: hidden;
+  background: rgba(5, 8, 22, 0.72);
+  border: 1px solid rgba(143, 161, 207, 0.35);
+  border-radius: 8px;
+  padding: 10px 14px;
+  z-index: 5;
+  pointer-events: none;
+}
+
+#log-panel h2 {
+  margin: 0 0 6px;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  color: #8fa1cf;
+}
+
+#log-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+#log-list li { margin: 2px 0; color: #cdd8f5; }
+
+#log-list li:last-child { color: #ffffff; }
+
+/* --- action buttons and hint ------------------------------------------- */
+
+#action-bar {
+  position: absolute;
+  right: 14px;
+  bottom: 52px;
+  display: flex;
+  gap: 8px;
+  z-index: 5;
+}
+
+#action-bar button,
+.big-btn {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #0a1030;
+  background: #ffd27a;
+  border: none;
+  border-radius: 6px;
+  padding: 10px 16px;
+  cursor: pointer;
+}
+
+#action-bar button:hover:not(:disabled),
+.big-btn:hover { background: #ffe1a3; }
+
+#action-bar button:disabled {
+  background: rgba(255, 255, 255, 0.12);
+  color: rgba(223, 232, 255, 0.45);
+  cursor: default;
+}
+
+#btn-mute { background: rgba(255, 255, 255, 0.14); color: #dfe8ff; }
+#btn-mute:hover { background: rgba(255, 255, 255, 0.24); }
+
+#hint-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 9px 18px;
+  text-align: center;
+  font-size: 13px;
+  color: #aab8de;
+  background: rgba(5, 8, 22, 0.8);
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* --- full-screen overlays ---------------------------------------------- */
+
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(4, 6, 18, 0.62);
+  z-index: 10;
+}
+
+.screen.hidden { display: none; }
+
+.screen-card {
+  width: 620px;
+  max-width: calc(100vw - 48px);
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  background: rgba(7, 11, 29, 0.94);
+  border: 1px solid rgba(255, 210, 122, 0.45);
+  border-radius: 14px;
+  padding: 30px 36px;
+  text-align: center;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.6);
+}
+
+.screen-card h1 {
+  margin: 0 0 8px;
+  font-size: 44px;
+  line-height: 1.05;
+  letter-spacing: 0.1em;
+  color: #ffd27a;
+}
+
+.screen-card p { font-size: 15px; line-height: 1.6; color: #cdd8f5; }
+
+.tagline { color: #8fa1cf; font-style: italic; }
+
+.rank {
+  font-size: 19px;
+  font-weight: 800;
+  color: #8fe6a8;
+  letter-spacing: 0.06em;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 18px;
+  text-align: left;
+  margin: 18px 0 22px;
+  font-size: 13.5px;
+}
+
+.controls div { display: flex; gap: 10px; align-items: baseline; }
+
+.controls dt {
+  flex: 0 0 108px;
+  font-weight: 700;
+  color: #ffd27a;
+}
+
+.controls dd { margin: 0; color: #cdd8f5; }
+
+.big-btn { font-size: 16px; padding: 13px 30px; margin-top: 6px; }
