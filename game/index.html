@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Starlight Cartographer — survey the Veyl Reach</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div id="game">
+  <canvas id="scene"></canvas>
+
+  <header id="hud-bar">
+    <div class="hud-title">STARLIGHT CARTOGRAPHER</div>
+    <div class="hud-group">
+      <span class="hud-label">FUEL</span>
+      <span class="fuel-bar"><span id="fuel-bar-fill"></span></span>
+      <span id="hud-fuel" class="hud-value">100%</span>
+    </div>
+    <div class="hud-group"><span class="hud-label">CREDITS</span><span id="hud-credits" class="hud-value">0</span></div>
+    <div class="hud-group"><span class="hud-label">DATA</span><span id="hud-data" class="hud-value">0</span></div>
+    <div class="hud-group"><span class="hud-label">ARTIFACTS</span><span id="hud-artifacts" class="hud-value">0</span></div>
+    <div class="hud-group"><span class="hud-label">CHARTED</span><span id="hud-charted" class="hud-value">0 / 9</span></div>
+    <div class="hud-group"><span id="hud-day" class="hud-value">DAY 1</span></div>
+  </header>
+
+  <aside id="log-panel">
+    <h2>SHIP'S LOG</h2>
+    <ul id="log-list"></ul>
+  </aside>
+
+  <div id="action-bar">
+    <button id="btn-scan" type="button">SCAN (SPACE)</button>
+    <button id="btn-survey" type="button">SURVEY (E)</button>
+    <button id="btn-dock" type="button">DOCK (E)</button>
+    <button id="btn-mute" type="button">SOUND ON</button>
+  </div>
+
+  <footer id="hint-bar">W thrust · A / D turn · Click a world to fly there · SPACE scan · E survey / dock</footer>
+
+  <section id="screen-start" class="screen">
+    <div class="screen-card">
+      <h1>STARLIGHT<br>CARTOGRAPHER</h1>
+      <p class="tagline">Survey ship <em>Aurora's Quill</em> · the uncharted Veyl Reach</p>
+      <p>One star. Nine worlds. One station, Haven Ring, and a tank of fuel
+      that has to last the whole atlas. Scan a world to learn what it is, fly
+      out to it, survey it to chart it — and mind the fuel gauge: the long way
+      out pays best, and nobody rescues a dry ship in the dark.</p>
+      <p>Chart all nine worlds, then dock at Haven Ring to bring the atlas home.</p>
+      <dl class="controls">
+        <div><dt>W / ↑</dt><dd>Thrust (burns fuel)</dd></div>
+        <div><dt>A D / ← →</dt><dd>Turn</dd></div>
+        <div><dt>Click a world</dt><dd>Autopilot there (sips fuel)</dd></div>
+        <div><dt>SPACE</dt><dd>Scan nearby worlds</dd></div>
+        <div><dt>E</dt><dd>Survey a world · Dock at Haven Ring</dd></div>
+        <div><dt>M</dt><dd>Mute</dd></div>
+      </dl>
+      <button id="btn-launch" type="button" class="big-btn">LAUNCH SURVEY</button>
+    </div>
+  </section>
+
+  <section id="screen-end" class="screen hidden">
+    <div class="screen-card">
+      <h1 id="end-title">THE REACH IS CHARTED</h1>
+      <p id="end-stats" class="tagline"></p>
+      <p id="end-rank" class="rank"></p>
+      <p>The atlas of the Veyl Reach is complete, and it carries your name.
+      Haven Ring's cartographers will be reading it for years.</p>
+      <button id="btn-restart" type="button" class="big-btn">FLY AGAIN (R)</button>
+    </div>
+  </section>
+
+  <section id="screen-over" class="screen hidden">
+    <div class="screen-card">
+      <h1 id="over-title">ADRIFT IN THE DARK</h1>
+      <p id="over-text" class="tagline"></p>
+      <p>The Reach keeps its secrets. Fuel up, plan the route, and try again.</p>
+      <button id="btn-restart-over" type="button" class="big-btn">TRY AGAIN (R)</button>
+    </div>
+  </section>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
