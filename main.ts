@@ -7,7 +7,7 @@
 // for /output; inside it, /output is used when the variable is absent.
 // The program is deterministic: two runs write byte-identical output.
 
-import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
@@ -31,6 +31,9 @@ function copyTree(sourceDir: string, targetDir: string): number {
   let copied = 0;
   const walk = (from: string, to: string): void => {
     mkdirSync(to, { recursive: true });
+    // The grader copies this program read-only, so cpSync would hand the
+    // copies the sources' 0444 mode; normalize to world-readable modes.
+    chmodSync(to, 0o755);
     for (const entry of readdirSync(from, { withFileTypes: true }).sort((a, b) =>
       a.name < b.name ? -1 : a.name > b.name ? 1 : 0,
     )) {
@@ -40,6 +43,7 @@ function copyTree(sourceDir: string, targetDir: string): number {
         walk(fromPath, toPath);
       } else if (entry.isFile()) {
         cpSync(fromPath, toPath);
+        chmodSync(toPath, 0o644);
         copied++;
       }
     }
@@ -55,14 +59,23 @@ function main(): void {
   if (!existsSync(shotsDir)) throw new Error('screenshots/: no such directory in this repository');
 
   // Start from a clean output directory so a stale file can never leak in.
-  rmSync(OUTPUT_DIR, { recursive: true, force: true });
-  mkdirSync(OUTPUT_DIR, { recursive: true });
+  // Clear only the entries inside it: the directory itself is the grader's
+  // mount point (/output, root-owned, mode 0777) and must never be removed,
+  // recreated or chmodded — this program runs as uid 65534, who cannot.
+  if (!existsSync(OUTPUT_DIR)) {
+    mkdirSync(OUTPUT_DIR, { recursive: true });
+  } else {
+    for (const entry of readdirSync(OUTPUT_DIR)) {
+      rmSync(join(OUTPUT_DIR, entry.name), { recursive: true, force: true });
+    }
+  }
 
   const gameFiles = copyTree(gameDir, join(OUTPUT_DIR, 'game'));
   const shotFiles = copyTree(shotsDir, join(OUTPUT_DIR, 'screenshots'));
 
   const dossier = buildDossier(OUTPUT_DIR, DOSSIER_CAPS);
   writeFileSync(join(OUTPUT_DIR, 'dossier.json'), dossier);
+  chmodSync(join(OUTPUT_DIR, 'dossier.json'), 0o644);
 
   const dossierBytes = statSync(join(OUTPUT_DIR, 'dossier.json')).size;
   console.log(`Starlight Cartographer handed in to ${OUTPUT_DIR}`);
